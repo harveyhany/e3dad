@@ -2,114 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كويز اجتماع الخدمات – كنيسة السيدة العذراء بروض الفرج</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
-<style>
-:root{--bg:#f6f3ee;--card:#fff;--ink:#222;--mut:#6b6b6b;--acc:#7a1f2b;--ok:#1b7a43;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fdeceb;--line:#e2ddd3}
-@media(prefers-color-scheme:dark){:root{--bg:#17161a;--card:#222126;--ink:#eee;--mut:#a8a5ad;--acc:#e08a97;--ok:#6fd49b;--okbg:#17301f;--bad:#ff8a80;--badbg:#3a1c1b;--line:#38353c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.7}
-.wrap{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:1.25rem;margin:8px 0 2px;color:var(--acc)}
-.sub{color:var(--mut);font-size:.9rem;margin-bottom:12px}
-.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
-.stats{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut);flex-wrap:wrap;gap:6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}
-.q{font-size:1.15rem;font-weight:700;margin:0 0 12px}
-.meta{font-size:.8rem;color:var(--mut);margin-bottom:6px}
-.opt{display:block;width:100%;text-align:right;font:inherit;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
-.opt:hover:not(:disabled){border-color:var(--acc)}
-.opt.ok{border-color:var(--ok);background:var(--okbg)}
-.opt.bad{border-color:var(--bad);background:var(--badbg)}
-.opt:disabled{cursor:default}
-.opt b{display:inline-block;width:1.6em;color:var(--mut)}
-.exp{margin-top:12px;padding:12px;border-radius:10px;background:var(--okbg);border-right:4px solid var(--ok);display:none}
-.exp.wrong{background:var(--badbg);border-color:var(--bad)}
-.note{margin-top:8px;font-size:.85rem;color:var(--mut)}
-.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-button.b{font:inherit;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer}
-button.b.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-button.b:disabled{opacity:.4;cursor:default}
-img.pic{max-width:240px;width:100%;border-radius:10px;margin:6px 0;display:block}
-select,input[type=number]{font:inherit;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.9rem}
-.res h2{margin:0 0 6px;color:var(--acc)}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دليل مذاكرة إعداد خدام – كنيسة السيدة العذراء بروض الفرج</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-<h1>كويز اجتماع الخدمات</h1>
-<div class="sub">كنيسة السيدة العذراء – بروض الفرج · <span id="total"></span> سؤال مع الشرح</div>
-<div class="tools">
- <label>الوضع: <select id="mode"><option value="seq">بالترتيب</option><option value="rand">عشوائي</option><option value="wrong">الأسئلة الغلط فقط</option></select></label>
- <label>اذهب لسؤال: <input id="jump" type="number" min="1" style="width:5em"></label>
- <button class="b g" id="go">اذهب</button>
-</div>
-<div class="bar"><i id="pb"></i></div>
-<div class="stats"><span id="pos"></span><span id="score"></span></div>
-<div id="stage"></div>
-</div>
-<script>
-let ALL=[],list=[],i=0,ans={},wrongSet=new Set();
-const L=['أ','ب','ج','د'];
-const $=id=>document.getElementById(id);
-function key(q){return ALL.indexOf(q)}
-function build(){
-  const m=$('mode').value;
-  if(m==='wrong'){list=ALL.filter(q=>wrongSet.has(key(q)));if(!list.length){alert('لا توجد أسئلة غلط بعد');$('mode').value='seq';m2()}}
-  else if(m==='rand'){list=[...ALL].sort(()=>Math.random()-.5)}
-  else list=[...ALL];
-  i=0;ans={};if(m!=='wrong')wrongSet=new Set();
-  render();
-}
-function m2(){list=[...ALL];i=0;ans={};render()}
-function render(){
-  const st=$('stage');
-  if(i>=list.length){return finish()}
-  const q=list[i],a=ans[i];
-  const done=Object.keys(ans).length,ok=Object.values(ans).filter(x=>x.ok).length;
-  $('pos').textContent=`السؤال ${i+1} من ${list.length}`;
-  $('score').textContent=`الصح: ${ok} من ${done}`;
-  $('pb').style.width=(i/list.length*100)+'%';
-  let h=`<div class="card"><div class="meta">صفحة ${q.p} في ورقة المسح</div>`;
-  if(q.img==='saint')h+=`<img class="pic" src="saint.jpg" alt="صورة القديس">`;
-  h+=`<p class="q">${q.q}</p>`;
-  q.o.forEach((o,k)=>{
-    let c='opt';
-    if(a){if(k===q.a)c+=' ok';else if(k===a.c)c+=' bad'}
-    h+=`<button class="${c}" ${a?'disabled':''} data-k="${k}"><b>${L[k]}-</b>${o}</button>`;
-  });
-  h+=`<div class="exp ${a&&!a.ok?'wrong':''}" id="exp" style="display:${a?'block':'none'}"><b>${a?(a.ok?'إجابة صحيحة ✔':'الإجابة الصحيحة: '+L[q.a]+' – '+q.o[q.a]):''}</b><div>${q.e||''}</div>${q.n?`<div class="note">ملاحظة: ${q.n}</div>`:''}</div>`;
-  h+=`<div class="row"><button class="b g" id="prev" ${i===0?'disabled':''}>السابق</button><button class="b" id="next">${i===list.length-1?'النتيجة':'التالي'}</button></div></div>`;
-  $('stage').innerHTML=h;
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
-  $('prev').onclick=()=>{i--;render()};
-  $('next').onclick=()=>{i++;render()};
-}
-function pick(k){
-  const q=list[i];if(ans[i])return;
-  const ok=k===q.a;ans[i]={c:k,ok};
-  if(!ok)wrongSet.add(key(q));else wrongSet.delete(key(q));
-  render();
-}
-function finish(){
-  const done=Object.keys(ans).length,ok=Object.values(ans).filter(x=>x.ok).length;
-  $('pb').style.width='100%';
-  $('stage').innerHTML=`<div class="card res"><h2>النتيجة</h2><p>أجبت على ${done} من ${list.length} وصح منها ${ok}${done?` (${Math.round(ok/done*100)}٪)`:''}.</p><div class="row"><button class="b" id="again">ابدأ من جديد</button><button class="b g" id="rw">راجع الأسئلة الغلط (${wrongSet.size})</button><button class="b g" id="back">رجوع</button></div></div>`;
-  $('again').onclick=()=>{wrongSet=new Set();$('mode').value='seq';build()};
-  $('rw').onclick=()=>{$('mode').value='wrong';build()};
-  $('back').onclick=()=>{i=list.length-1;render()};
-}
-$('mode').onchange=build;
-$('go').onclick=()=>{const n=+$('jump').value;if(n>=1&&n<=list.length){i=n-1;render()}};
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
-  if(e.key==='ArrowLeft'&&i<list.length){i++;render()}
-  if(e.key==='ArrowRight'&&i>0){i--;render()}
-});
-fetch('data.json').then(r=>r.json()).then(d=>{ALL=d;$('total').textContent=d.length;build()}).catch(()=>{$('stage').innerHTML='<div class="card">تعذر تحميل الأسئلة.</div>'});
-</script>
+<header class="hdr">
+  <h1>✝ دليل مذاكرة إعداد خدام<small>كنيسة السيدة العذراء – بروض الفرج</small></h1>
+  <button class="ib" data-act="search" aria-label="بحث">🔍</button>
+  <button class="ib" data-act="go" data-to="more" aria-label="المزيد">⚙️</button>
+</header>
+<main id="app" class="wrap"></main>
+<nav class="nav" id="nav"></nav>
+<div id="modal"></div>
+<script src="app.js"></script>
 </body>
 </html>
